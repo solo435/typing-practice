@@ -92,6 +92,12 @@ const LivePracticeScreen: React.FC = () => {
             </div>
           )}
 
+          {session.isLoadingParagraph && (
+            <div className="absolute top-8 right-8 inline-flex items-center gap-2 px-3 py-1 bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300 text-sm font-semibold rounded-full animate-pulse">
+              Loading next paragraph...
+            </div>
+          )}
+
           {/* Paragraph Display */}
           <div className="text-2xl md:text-3xl leading-relaxed font-mono tracking-wide mt-12 mb-8 select-none">
             {renderText()}

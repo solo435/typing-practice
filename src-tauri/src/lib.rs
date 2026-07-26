@@ -1,14 +1,10 @@
-use rand::seq::SliceRandom;
 use std::fs;
 use std::path::PathBuf;
-
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-#[tauri::command]
-use std::fs;
-use std::path::PathBuf;
-use rand::seq::SliceRandom;
 use serde::{Deserialize, Serialize};
 use tauri::AppHandle;
+use tauri::Manager;
+
+// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
 
 #[derive(Serialize, Deserialize, Default)]
 struct ParagraphIndices {

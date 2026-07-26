@@ -15,6 +15,7 @@ export class PracticeSession {
     public state: SessionState = 'NotStarted';
     public engine: TypingEngine;
     public timer: Timer;
+    public isLoadingParagraph: boolean = false;
     
     // Config
     private durationSeconds: number | null; // null means infinite
@@ -26,15 +27,18 @@ export class PracticeSession {
 
     // Callbacks to update UI
     private onStateChange: () => void;
+    private onParagraphComplete?: () => void;
 
     constructor(
         targetText: string, 
         durationSeconds: number | null, 
-        onStateChange: () => void
+        onStateChange: () => void,
+        onParagraphComplete?: () => void
     ) {
         this.durationSeconds = durationSeconds;
         this.timeRemaining = durationSeconds;
         this.onStateChange = onStateChange;
+        this.onParagraphComplete = onParagraphComplete;
 
         this.engine = new TypingEngine(targetText);
         
@@ -60,7 +64,7 @@ export class PracticeSession {
      * Processes a keystroke. If the session hasn't started, typing the first key starts it.
      */
     handleKeystroke(char: string) {
-        if (this.state === 'Finished') return;
+        if (this.state === 'Finished' || this.isLoadingParagraph) return;
 
         // Auto-start on first key press if not started
         if (this.state === 'NotStarted') {
@@ -72,10 +76,27 @@ export class PracticeSession {
 
         // Check if paragraph is finished
         if (this.engine.isFinished()) {
-            this.endSession();
+            if (this.onParagraphComplete) {
+                this.isLoadingParagraph = true;
+                this.onStateChange(); // Notify loading state to UI if needed
+                this.onParagraphComplete();
+            } else {
+                this.endSession();
+            }
         } else {
             this.onStateChange();
         }
+    }
+
+    /**
+     * Transitions the session to the next paragraph.
+     */
+    goToNextParagraph(newText: string) {
+        if (this.state === 'Finished') return;
+        this.engine.startNextParagraph(newText);
+        this.isLoadingParagraph = false;
+        this.updateStats();
+        this.onStateChange();
     }
 
     /**

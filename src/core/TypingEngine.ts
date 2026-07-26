@@ -18,6 +18,8 @@ export class TypingEngine {
     private targetText: string;
     private typedCharacters: string[] = []; // Stores the actual characters typed
     private mistakes: number = 0;
+    private accumulatedCharactersTyped: number = 0;
+    private accumulatedMistakes: number = 0;
 
     constructor(targetText: string) {
         this.targetText = targetText;
@@ -60,6 +62,17 @@ export class TypingEngine {
     }
 
     /**
+     * Shifts to the next paragraph, accumulating the current paragraph's statistics.
+     */
+    startNextParagraph(newTargetText: string) {
+        this.accumulatedCharactersTyped += this.typedCharacters.length;
+        this.accumulatedMistakes += this.mistakes;
+        this.targetText = newTargetText;
+        this.typedCharacters = [];
+        this.mistakes = 0;
+    }
+
+    /**
      * Returns an array mapping each character in the target text to its current status:
      * 'correct', 'incorrect', or 'pending'
      */
@@ -82,7 +95,7 @@ export class TypingEngine {
      * Standard WPM calculation assumes 5 characters = 1 word.
      */
     calculateStats(elapsedSeconds: number): TypingStats {
-        const totalTyped = this.typedCharacters.length;
+        const totalTyped = this.accumulatedCharactersTyped + this.typedCharacters.length;
         
         // If nothing typed yet, return zeros
         if (totalTyped === 0) {
@@ -102,7 +115,8 @@ export class TypingEngine {
         // Accuracy = (Total - Mistakes) / Total
         // Note: this.mistakes tracks total mistakes ever made, even if backspaced.
         // This is a strict accuracy measure.
-        let accuracy = ((totalTyped - this.mistakes) / totalTyped) * 100;
+        const totalMistakes = this.accumulatedMistakes + this.mistakes;
+        let accuracy = ((totalTyped - totalMistakes) / totalTyped) * 100;
         // Clamp accuracy between 0 and 100
         accuracy = Math.max(0, Math.min(100, accuracy));
 
@@ -113,7 +127,7 @@ export class TypingEngine {
         return {
             wpm: Math.floor(grossWPM),
             accuracy: Math.floor(accuracy),
-            mistakes: this.mistakes,
+            mistakes: totalMistakes,
             wordsTyped,
             charactersTyped: totalTyped
         };
